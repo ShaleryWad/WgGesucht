@@ -5,11 +5,24 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
 import schedule
 import time
+from pathlib import Path
 
 
-# Perform login (replace with your login credentials)
-username = 'your_username'
-password = 'your_password'
+# Read the login from the .env file next to this script (never commit that file)
+def load_login():
+    env_file = Path(__file__).with_name('.env')
+    if not env_file.exists():
+        raise SystemExit('Missing .env file. Create it with WG_USERNAME=... and WG_PASSWORD=...')
+    values = {}
+    for line in env_file.read_text(encoding='utf-8').splitlines():
+        key, separator, value = line.partition('=')
+        if separator and not line.startswith('#'):
+            values[key.strip()] = value.strip()
+    if not values.get('WG_USERNAME') or not values.get('WG_PASSWORD'):
+        raise SystemExit('WG_USERNAME and WG_PASSWORD must both be set in .env')
+    return values['WG_USERNAME'], values['WG_PASSWORD']
+
+username, password = load_login()
 
 # Function to update the ads
 def update_ads():
